@@ -269,6 +269,16 @@ details.desafio summary:focus-visible{outline:3px solid #2F6FED;outline-offset:-
 details.desafio[open] summary{border-bottom:2px solid #0D1B52;background:#FFE9CF}
 details.desafio p{margin:0;padding:12px 14px}
 
+/* antialgorithm: curso e aula */
+.banner{border-radius:0;margin:8px -16px 14px;min-height:190px;border-bottom:0}
+.banner .ct{background:linear-gradient(transparent,rgba(8,26,90,.55));padding:70px 16px 16px}
+.banner h1{font-size:clamp(36px,9.5vw,68px);font-weight:800;line-height:.95;letter-spacing:-.02em}
+.folha .ruler{max-width:520px;margin-bottom:8px}
+.lesson-page h1,main>h1{font-size:clamp(30px,7.4vw,54px);line-height:1;letter-spacing:-.02em;font-weight:800}
+details.outline summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.outline{padding:2px 16px}
+details.outline[open] ol{margin:0 0 10px}
+#ftg{border:0;background:none;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;font-weight:500}
 /* antialgorithm: home */
 .home .hoje{background:#F68B1F;color:#0A1650;border-radius:0;border-bottom:0;padding:30px 20px 32px;margin:0 -16px 30px;overflow:visible}
 .home .hoje small{color:#0A1650;font-size:14px;font-weight:600}
@@ -605,7 +615,7 @@ function trilha(c){
 function vCurso(m,id){
   const c=Object.prototype.hasOwnProperty.call(CB,id)?CB[id]:null;if(!c){location.replace('#home');return}
   const s=cStat(c);const next=c.flow.find(([t,i])=>!done(t,i));
-  let h=`<p><a href="#home">← Todos os cursos</a></p><section class="board banner" style="--k:${chOf(c.id)}">${coverSvg(c.id)}<div class="ct"><span>${esc(c.sub)}</span><h1>${esc(c.titulo)}</h1></div></section><p>${esc(c.desc)}</p><div class="folha">${tally(s.d,s.t)}<p class="muted">${s.d} de ${s.t} concluídos · ${s.p}%</p><p style="margin:12px 0 0" class="row">${next?`<a class="btn" href="${getLast(c.id)||itemHref(...next)}">${s.d||getLast(c.id)?'Continuar de onde parou':'Começar'}</a>`:'<span class="pill ok">Curso concluído</span>'}<a class="btn ghost" href="#mapa-${c.id}">Mapa mental</a>${id==='soc'?'<a class="btn ghost" href="#conexoes-soc">Conexões</a>':''}</p></div>
+  let h=`<p><a href="#home">← Todos os cursos</a></p><section class="board banner" style="--k:${chOf(c.id)}">${coverSvg(c.id)}<div class="ct"><span>${esc(c.sub)}</span><h1>${esc(c.titulo)}</h1></div></section><p>${esc(c.desc)}</p><div class="folha">${ruler(c)}<p class="muted">${s.d} de ${s.t} concluídos · ${s.p}%</p><p style="margin:12px 0 0" class="row">${next?`<a class="btn" href="${getLast(c.id)||itemHref(...next)}">${s.d||getLast(c.id)?'Continuar de onde parou':'Começar'}</a>`:'<span class="pill ok">Curso concluído</span>'}<a class="btn ghost" href="#mapa-${c.id}">Mapa mental</a>${id==='soc'?'<a class="btn ghost" href="#conexoes-soc">Conexões</a>':''}</p></div>
   <h2 class="sec">Trilha do curso</h2>${trilha(c)}`;
   c.modulos.forEach(mod=>{const ms=modStat(mod);h+=`<section class="mod" id="m-${mod.id}"><h2>${esc(mod.titulo)} <small class="mc ${ms.d===ms.t?'ok':''}">${ms.d}/${ms.t}</small></h2>${mod.itens.map(([t,i])=>itemRow(t,i)).join('')}</section>`});
   if(ctx.admin)(c.rascunhos||[]).forEach(mod=>{h+=`<section class="mod"><h2>${esc(mod.titulo)}</h2><div class="notice">Só você vê esta seção. Fora do fluxo e do progresso dos alunos.</div>${mod.itens.map(([t,i])=>`<a class="item" href="#licao-${i}"><span class="dot" aria-hidden="true">R</span><span><span class="k">Rascunho</span><b>${esc(LES[i].title)}</b><small>revisar antes de publicar</small></span></a>`).join('')}</section>`});
@@ -625,7 +635,7 @@ function lessonTpl(l,c,id){
   const md=c.modulos.find(x=>x.itens.some(([a,b])=>a==='l'&&b===id));let pos='',practice='';
   if(md){const ls=md.itens.filter(x=>x[0]==='l'),qs=md.itens.filter(x=>x[0]==='q');pos=ls.length>1?'Aula '+(ls.findIndex(x=>x[1]===id)+1)+' de '+ls.length+' do módulo':'';if(qs.length)practice=itemHref('q',qs[0][1])}
   let prova='';if(md&&!/Como cai na prova/.test(l.html)){const lv=[...new Set(md.itens.filter(x=>x[0]==='q').map(x=>QS[x[1]]&&QS[x[1]].lev).filter(Boolean))].slice(0,3);if(lv.length)prova=`<aside class="prova"><b>Como cai na prova.</b> Nas questões deste módulo, a prova testa:<ul>${lv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></aside>`}
-  const outline=hs.length>=3?`<nav class="outline" aria-label="Nesta aula"><b>Nesta aula</b><ol>${hs.map((h,i)=>`<li><span role="link" tabindex="0" data-s="lh-${i}">${esc(h.textContent.trim())}</span></li>`).join('')}</ol></nav>`:'';
+  const outline=hs.length>=3?`<details class="outline"><summary>Nesta aula: ${hs.length} partes</summary><ol>${hs.map((h,i)=>`<li><span role="link" tabindex="0" data-s="lh-${i}">${esc(h.textContent.trim())}</span></li>`).join('')}</ol></details>`:'';
   return{title,kind,pos,practice,outline,html:w.innerHTML+prova}
 }
 function ytId(u){try{const x=new URL(u);const h=x.hostname.replace(/^www\.|^m\./,'');let v=null;if(h==='youtu.be')v=x.pathname.slice(1).split('/')[0];else if(h==='youtube.com'||h==='youtube-nocookie.com'){if(x.pathname==='/watch')v=x.searchParams.get('v');else{const q=x.pathname.match(/^\/(embed|shorts|live)\/([^\/?#]+)/);if(q)v=q[2]}}return v&&/^[\w-]{11}$/.test(v)?v:null}catch(e){return null}}
